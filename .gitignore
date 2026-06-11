@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+web_modules/
+
+# Next.js build output
+client/.next/
+client/out/
+client/build/
+
+# Local database environment files
+server/.env
+server/ .env
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Multer file uploads directory (ignore uploaded files but keep the directory)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# IDEs and editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db

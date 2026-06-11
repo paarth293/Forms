@@ -1,0 +1,655 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+enum StudentStatus {
+  ACTIVE
+  ALUMNI
+  SUSPENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum BloodGroup {
+  A_PLUS
+  A_MINUS
+  B_PLUS
+  B_MINUS
+  AB_PLUS
+  AB_MINUS
+  O_PLUS
+  O_MINUS
+}
+
+enum Category {
+  GENERAL
+  OBC
+  SC
+  ST
+  EWS
+}
+
+enum PassportStatus {
+  YES
+  NO
+  APPLIED
+}
+
+enum AddressType {
+  PERMANENT
+  CURRENT
+}
+
+enum IncomeBracket {
+  BELOW_3L
+  THREE_TO_6L
+  SIX_TO_10L
+  TEN_TO_15L
+  ABOVE_15L
+}
+
+enum AdmissionType {
+  REGULAR
+  LATERAL_ENTRY
+  MANAGEMENT_QUOTA
+}
+
+enum EducationLevel {
+  TENTH
+  TWELFTH
+  DIPLOMA
+}
+
+enum BoardType {
+  CBSE
+  ICSE
+  STATE_BOARD
+  IB
+  OTHER
+}
+
+enum StreamType {
+  SCIENCE
+  COMMERCE
+  ARTS
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum InternshipType {
+  TECHNICAL
+  NON_TECHNICAL
+  RESEARCH
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  FREELANCE
+  CONTRACT
+}
+
+enum AchievementType {
+  HACKATHON
+  CODING_COMPETITION
+  RESEARCH
+  SPORTS
+  CULTURAL
+  ACADEMIC
+  LEADERSHIP
+  VOLUNTEERING
+  OTHER
+}
+
+enum AchievementLevel {
+  COLLEGE
+  DISTRICT
+  STATE
+  NATIONAL
+  INTERNATIONAL
+}
+
+enum ParticipationType {
+  INDIVIDUAL
+  TEAM
+}
+
+enum PublicationType {
+  JOURNAL
+  CONFERENCE
+  WORKSHOP
+  PREPRINT
+}
+
+enum ActivityCategory {
+  TECHNICAL
+  CULTURAL
+  SPORTS
+  SOCIAL_SERVICE
+  OTHER
+}
+
+enum ProficiencyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum LanguageProficiency {
+  BASIC
+  INTERMEDIATE
+  FLUENT
+  NATIVE
+}
+
+enum HigherStudiesPlan {
+  MTECH
+  MS_ABROAD
+  MBA
+  GATE
+  GRE
+  CAT
+  OTHER
+}
+
+enum BondAcceptance {
+  YES_ANY
+  YES_UP_TO_1_YEAR
+  YES_UP_TO_2_YEARS
+  NO
+}
+
+enum PlacementStatus {
+  REGISTERED
+  NOT_REGISTERED
+  OPTED_OUT
+}
+
+// -----------------------------------------------------------------------------
+// 1. IDENTITY & AUTH DOMAIN
+// -----------------------------------------------------------------------------
+
+model Student {
+  id                       String         @id @default(uuid())
+  full_name                String
+  enrollment_number        String         @unique
+  roll_number              String         @unique
+  college_email            String         @unique
+  personal_email           String         @unique
+  password_hash            String
+  requires_password_change Boolean        @default(true)
+  status                   StudentStatus  @default(ACTIVE)
+
+  created_at               DateTime       @default(now())
+  updated_at               DateTime       @updatedAt
+
+  // Relationships (Domains)
+  profile                  StudentProfile?
+  addresses                StudentAddress[]
+  family                   StudentFamily?
+  academics                StudentAcademics?
+  education_history        StudentEducationHistory[]
+  college_performance      StudentCollegePerformance?
+  entrance_exams           StudentEntranceExam[]
+  coding_profiles          StudentCodingProfile[]
+  skills                   StudentSkill[]
+  languages                StudentLanguage[]
+  projects                 StudentProject[]
+  internships              StudentInternship[]
+  work_experience          StudentWorkExperience[]
+  achievements             StudentAchievement[]
+  certifications           StudentCertification[]
+  research_papers          StudentResearchPaper[]
+  extracurriculars         StudentExtracurricular[]
+  placement_preferences    StudentPlacementPreference?
+  resumes                  StudentResume[]
+  declaration              StudentDeclaration?
+}
+
+// -----------------------------------------------------------------------------
+// 2. PROFILE DOMAIN (Sections 1 & 2)
+// -----------------------------------------------------------------------------
+
+model StudentProfile {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  
+  mobile_number         String
+  alternate_mobile      String?
+  gender                Gender
+  date_of_birth         DateTime
+  blood_group           BloodGroup?
+  category              Category
+  nationality           String         @default("Indian")
+  
+  aadhar_number         String?
+  pan_number            String?
+  passport_available    PassportStatus
+  passport_number       String?
+  
+  profile_photo_url     String
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentAddress {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  
+  address_type          AddressType
+  street                String
+  city                  String
+  state                 String
+  pincode               String
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+
+  @@unique([student_id, address_type])
+}
+
+model StudentFamily {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  fathers_name          String
+  fathers_occupation    String?
+  fathers_mobile        String?
+  mothers_name          String
+  mothers_occupation    String?
+  mothers_mobile        String?
+  guardian_name         String?
+  guardian_contact      String?
+  annual_family_income  IncomeBracket?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+// -----------------------------------------------------------------------------
+// 3. ACADEMICS DOMAIN (Section 3)
+// -----------------------------------------------------------------------------
+
+model StudentAcademics {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  branch                String
+  specialization        String?
+  section               String?
+  admission_type        AdmissionType
+  current_year          String         // e.g., "1st", "2nd"
+  current_semester      Int
+  graduation_year       Int
+  admission_year        Int
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentEducationHistory {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  level                 EducationLevel
+  board_name            BoardType?
+  diploma_name          String?        // For Lateral Entry
+  diploma_branch        String?
+  school_or_college     String
+  percentage            Float
+  passing_year          Int
+  stream                StreamType?    // For 12th
+  marksheet_url         String
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+
+  @@unique([student_id, level])
+}
+
+model StudentCollegePerformance {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  current_cgpa          Float
+  current_percentage    Float?
+  total_backlogs        Int            @default(0)
+  active_backlogs       Int            @default(0)
+  backlog_subjects      String?
+  
+  semester_1_sgpa       Float?
+  semester_2_sgpa       Float?
+  semester_3_sgpa       Float?
+  semester_4_sgpa       Float?
+  semester_5_sgpa       Float?
+  semester_6_sgpa       Float?
+  semester_7_sgpa       Float?
+  semester_8_sgpa       Float?
+  
+  transcript_url        String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentEntranceExam {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  exam_name             String
+  rank                  Int?
+  percentile            Float?
+  score                 String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+// -----------------------------------------------------------------------------
+// 4. SKILLS & CODING DOMAIN (Sections 4, 5, 13)
+// -----------------------------------------------------------------------------
+
+model StudentCodingProfile {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  platform              String         // LeetCode, GitHub, LinkedIn, etc.
+  username              String?
+  profile_url           String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+
+  @@unique([student_id, platform])
+}
+
+model StudentSkill {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  skill_name            String
+  proficiency           ProficiencyLevel
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentLanguage {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  language              String
+  proficiency_read      LanguageProficiency
+  proficiency_write     LanguageProficiency
+  proficiency_speak     LanguageProficiency
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+// -----------------------------------------------------------------------------
+// 5. EXPERIENCE & PORTFOLIO DOMAIN (Sections 6-12)
+// -----------------------------------------------------------------------------
+
+model StudentProject {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  title                 String
+  description           String
+  tech_stack            String[]       // Array of strings in Postgres
+  start_date            DateTime
+  end_date              DateTime?
+  is_ongoing            Boolean        @default(false)
+  github_repo_url       String?
+  live_demo_url         String?
+  team_size             Int
+  your_role             String
+  key_highlights        String?
+  
+  report_url            String?
+  presentation_url      String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?      // Soft delete
+}
+
+model StudentInternship {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  company_name          String
+  role                  String
+  type                  InternshipType
+  start_date            DateTime
+  end_date              DateTime?
+  is_ongoing            Boolean        @default(false)
+  stipend_per_month     Int?           @default(0)
+  work_mode             WorkMode
+  location              String?
+  description           String
+  skills_used           String[]
+  
+  offer_letter_url      String
+  certificate_url       String?
+  recommendation_url    String?
+  
+  verification_status   VerificationStatus @default(PENDING)
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+model StudentWorkExperience {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  company_name          String
+  job_title             String
+  employment_type       EmploymentType
+  start_date            DateTime
+  end_date              DateTime?
+  is_current            Boolean        @default(false)
+  description           String
+  experience_letter_url String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+model StudentAchievement {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  title                 String
+  type                  AchievementType
+  level                 AchievementLevel
+  organizer             String
+  date                  DateTime
+  position              String?
+  participation_type    ParticipationType?
+  team_size             Int?
+  description           String?
+  
+  certificate_url       String?
+  proof_document_url    String?
+  
+  verification_status   VerificationStatus @default(PENDING)
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+model StudentCertification {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  name                  String
+  organization          String
+  platform              String?
+  issue_date            DateTime
+  has_expiry            Boolean        @default(false)
+  expiry_date           DateTime?
+  credential_id         String?
+  credential_url        String?
+  score_or_grade        String?
+  
+  certificate_url       String
+  
+  verification_status   VerificationStatus @default(PENDING)
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+model StudentResearchPaper {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  title                 String
+  authors               String
+  publication_type      PublicationType
+  journal_name          String
+  publication_date      DateTime
+  doi                   String?
+  publication_url       String?
+  abstract              String?
+  indexed_in            String[]
+  
+  pdf_url               String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+model StudentExtracurricular {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  activity_name         String
+  role                  String
+  organization          String?
+  start_date            DateTime
+  end_date              DateTime?
+  is_ongoing            Boolean        @default(false)
+  category              ActivityCategory?
+  description           String?
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  deleted_at            DateTime?
+}
+
+// -----------------------------------------------------------------------------
+// 6. PLACEMENT & CONSENT DOMAIN (Sections 14-16)
+// -----------------------------------------------------------------------------
+
+model StudentPlacementPreference {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  interested_placement  Boolean
+  interested_higher_ed  Boolean
+  higher_studies_plan   HigherStudiesPlan?
+  interested_startup    Boolean
+  
+  preferred_roles       String[]
+  preferred_work_mode   String[]
+  preferred_locations   String[]
+  expected_ctc_lpa      Float?
+  open_to_internship_conv Boolean?
+  bond_acceptance       BondAcceptance?
+  open_to_night_shifts  Boolean?
+  
+  already_placed        Boolean
+  placed_company_name   String?
+  placed_role           String?
+  placed_package_lpa    Float?
+  placed_offer_url      String?
+  
+  placement_status      PlacementStatus @default(NOT_REGISTERED)
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentResume {
+  id                    String         @id @default(uuid())
+  student_id            String
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  resume_url            String
+  use_platform_builder  Boolean        @default(false)
+  is_active             Boolean        @default(true)
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
+
+model StudentDeclaration {
+  id                    String         @id @default(uuid())
+  student_id            String         @unique
+  student               Student        @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  info_correct          Boolean
+  consent_placement     Boolean
+  consent_companies     Boolean
+  understand_debarment  Boolean
+  digital_signature     String
+  submitted_at          DateTime       @default(now())
+
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+}
